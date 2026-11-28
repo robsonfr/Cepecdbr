@@ -185,7 +185,11 @@ Ou diretamente: `nasm -f bin -o coco4k.exe tiny/coco4k.asm`
 
 ## Como usar
 
-Coloque no diretório do executável:
+Os arquivos são abertos no **diretório atual**, não no diretório do
+executável, e com estes nomes exatos (o coco4k não procura `roms/` nem os
+nomes `bas13.rom` etc. do emulador em C). Com um duplo clique no Explorer, o
+diretório atual é o do executável. Num terminal, entre no diretório das ROMs
+antes de rodar (`cd roms` e depois `../build/tiny/coco4k.exe`).
 
 | Arquivo | Conteúdo | Obrigatório? |
 |---|---|---|
@@ -195,6 +199,11 @@ Coloque no diretório do executável:
 
 Para rodar o jogo-exemplo sem ROMs, copie `build/tiny/game.bin` (gerado pelo
 `make -C tiny test`) como `cart.rom`.
+
+O `bas.rom` precisa ter exatamente 8192 bytes; com outro tamanho, ele é
+ignorado. Sem `bas.rom` e sem `cart.rom`, o 6809 executa zeros e a tela fica
+cheia de `@` (o SAM nunca é programado e a tela mostra a página zero). Se
+aparecer essa tela, a ROM não foi encontrada.
 
 Teclado: letras, dígitos, setas, Enter, espaço e Shift funcionam
 normalmente. Além disso: Esc = BREAK, Home = CLEAR e Backspace = seta para a
