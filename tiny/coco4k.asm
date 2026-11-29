@@ -409,6 +409,7 @@ start:
         call load_rom
         mov esi, s_bas
         mov bh, 0A0h
+        mov ecx, 2000h          ; ECX nao sobrevive as chamadas do Windows
         call load_rom
         cmp eax, 2000h
         jne .nobas

@@ -1,7 +1,7 @@
 # coco4k: emulador de CoCo 1/2 em um executável de 4 KB
 
 Este diretório tem uma versão do emulador escrita em **assembly x86 de 32 bits**
-que gera um executável Windows de **4084 bytes**, com som. É um experimento separado do
+que gera um executável Windows de **4088 bytes**, com som. É um experimento separado do
 emulador principal em C (que continua sendo a referência): o objetivo aqui é
 tamanho mínimo, não fidelidade máxima.
 
@@ -9,8 +9,8 @@ tamanho mínimo, não fidelidade máxima.
 
 | Item | Situação |
 |---|---|
-| Tamanho do `coco4k.exe` | **4084 bytes** com som (limite: 4096; o `make` falha se passar) |
-| Variantes de diagnóstico (sem som) | cabeçalho PE convencional: 4120 bytes (passa de 4 KB); tabela de importação convencional: 4072 bytes |
+| Tamanho do `coco4k.exe` | **4088 bytes** com som (limite: 4096; o `make` falha se passar) |
+| Variantes de diagnóstico (sem som) | cabeçalho PE convencional: 4128 bytes (passa de 4 KB); tabela de importação convencional: 4076 bytes |
 | Som | DAC de 6 bits com o som habilitado na PIA, uma amostra por linha (15.700 Hz), tocado com `waveOut*`; **a frequência é idêntica à do emulador em C** nos testes |
 | CPU 6809 | todas as instruções documentadas; **zero diferenças** contra a CPU em C em milhões de instruções aleatórias |
 | Vídeo | texto, semigráficos SG4 e os 8 modos gráficos (PMODE), CSS 0/1: **tela idêntica pixel a pixel** ao emulador em C |
@@ -36,7 +36,7 @@ tamanho mínimo, não fidelidade máxima.
 - **Cabeçalho compacto:** o cabeçalho PE começa no offset 4, sobreposto ao MZ.
   O campo `e_lfanew` coincide com o `SectionAlignment`, que vale 4. Nenhum
   diretório de dados é declarado. `make safe` gera a variante convencional
-  (4120 bytes, sem som) para diagnóstico.
+  (4128 bytes, sem som) para diagnóstico.
 - **Funções do Windows carregadas por hash, sem tabela de importação:**
   1. a `kernel32` é localizada percorrendo a lista de módulos da PEB
      (`fs:[30h]`), comparando o hash do nome de cada módulo;
@@ -47,7 +47,7 @@ tamanho mínimo, não fidelidade máxima.
   do NASM a partir dos nomes (`IMPORT Sleep`), então não há arquivo gerado.
   As chamadas viram `call [ebp+deslocamento]`, com 3 bytes em vez de 6.
   Comparado à tabela convencional, economiza cerca de 140 bytes; `make static`
-  gera a variante convencional (4072 bytes, sem som) para diagnóstico.
+  gera a variante convencional (4076 bytes, sem som) para diagnóstico.
 - **Sem memória estática:** os 64 KB do 6809, o estado e a tela (≈130 KB) ficam
   na pilha, que o cabeçalho pede comprometida (4 MB). Não há seção de dados nem
   `VirtualAlloc`.
@@ -129,7 +129,7 @@ com o emulador em C, que já roda o BASIC real:
 2. **Importar funções por hash** — **feito.** Liberou 140 bytes, e as variantes
    de segurança também passaram a caber em 4 KB (até entrar o som).
 3. **Som** — **feito**, com 152 bytes (veja abaixo). As correções de ciclos
-   que o teste de áudio exigiu custaram mais 40. Sobram 12 bytes. Dá para
+   que o teste de áudio exigiu custaram mais 40, e a correção da carga do `bas.rom`, 4. Sobram 8 bytes. Dá para
    ganhar ~30 encolhendo o carregador: assumir a kernel32 como 3º módulo em
    vez de comparar nomes, e compartilhar o laço de hash.
 4. **Joystick pelo mouse** (comparador com o DAC): cerca de 40 bytes.
@@ -204,6 +204,10 @@ O `bas.rom` precisa ter exatamente 8192 bytes; com outro tamanho, ele é
 ignorado. Sem `bas.rom` e sem `cart.rom`, o 6809 executa zeros e a tela fica
 cheia de `@` (o SAM nunca é programado e a tela mostra a página zero). Se
 aparecer essa tela, a ROM não foi encontrada.
+Até o commit que corrigiu isso, o tamanho da leitura do `bas.rom` vinha do
+`ECX` que sobrava da chamada anterior ao Windows (que não preserva esse
+registrador). Se ele fosse menor que 8192, o `bas.rom` era descartado mesmo
+com o nome e o diretório certos.
 
 Teclado: letras, dígitos, setas, Enter, espaço e Shift funcionam
 normalmente. Além disso: Esc = BREAK, Home = CLEAR e Backspace = seta para a
@@ -222,7 +226,7 @@ esquerda. Para sair, feche a janela.
   é preparado e enviado se a placa já o devolveu (`WHDR_INQUEUE` apagado);
   senão, o quadro fica mudo.
 
-## Orçamento de bytes (4084 no total)
+## Orçamento de bytes (4088 no total)
 
 O som custou 152 bytes (núcleo, nomes e hashes da winmm, formato `WAVEFORMATEX`
 e as chamadas por quadro). As correções de ciclos custaram 40. A tabela abaixo é
