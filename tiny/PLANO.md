@@ -92,8 +92,15 @@ Ficou de fora, comparado ao emulador em C:
   bits lidos com `bt`, gerados de `src/core/font6847.c` (`make font`).
 - **Vídeo por pixel:** uma rotina calcula a cor de qualquer pixel em qualquer
   modo, em vez de um laço especializado por modo.
-- **Janela com a classe pronta `static`**, sem `RegisterClass` nem procedimento
-  de janela. A tela é desenhada com `StretchDIBits` a partir de um DIB de 8 bits.
+- **Janela com a classe pronta `button`** (estilo `BS_OWNERDRAW`, que não
+  desenha nada), sem `RegisterClass` nem procedimento de janela. A tela é
+  desenhada com `StretchDIBits` a partir de um DIB de 8 bits. A primeira versão
+  usava a classe `static`, mas ela responde `HTTRANSPARENT` a `WM_NCHITTEST`
+  na janela inteira (sem o estilo `SS_NOTIFY`): os cliques no X e na barra de
+  título passavam para a janela de trás, e só dava para fechar com Alt+F4.
+  Com `SS_NOTIFY`, ela responderia `HTCLIENT`, o que também esconde o X. A
+  `button` repassa `WM_NCHITTEST` ao `DefWindowProc`, e o nome tem o mesmo
+  tamanho.
 
 ### 4. Validação — feito
 

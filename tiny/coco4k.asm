@@ -329,7 +329,7 @@ find_export:
 %endif
 
 ; --- dados ------------------------------------------------------------------------
-s_static: db 'static', 0
+s_class:  db 'button', 0
 s_title:  db 'CoCo 4K', 0
 s_ext:    db 'ext.rom', 0
 s_bas:    db 'bas.rom', 0
@@ -427,7 +427,11 @@ start:
         call load_rom
         call core_reset
 
-        xor eax, eax            ; janela usando a classe pronta "static"
+        xor eax, eax            ; janela usando a classe pronta "button"
+                                ; (a "static" sem SS_NOTIFY responde
+                                ; HTTRANSPARENT a WM_NCHITTEST em toda a
+                                ; janela: o X e a barra de titulo nao
+                                ; recebem cliques)
         push eax
         push eax
         push eax
@@ -436,9 +440,9 @@ start:
         push SCALE_W + 16
         push 64
         push 64
-        push 10CF0000h          ; WS_OVERLAPPEDWINDOW | WS_VISIBLE
+        push 10CF000Bh          ; WS_OVERLAPPEDWINDOW | WS_VISIBLE | BS_OWNERDRAW
         push s_title
-        push s_static
+        push s_class
         push eax
         API CreateWindowExA
         xchg ebx, eax           ; EBX = janela
